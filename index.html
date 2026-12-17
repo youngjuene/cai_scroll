@@ -304,13 +304,13 @@ var SND=(function(){
   var ctx=null,on=false,master,bus,filt,dg,oscs=[],hum,humF,humG,lfo,timer=0,cur='',p=0,exitDone={},lastT=0,mood=null;
   var PENTA=[1,9/8,5/4,3/2,5/3,2,9/4,5/2];
   var M={
-    top:{r:73.42,c:420,v:.5,m:'war'}, prologue:{r:73.42,c:520,v:.5,m:'war'},
-    lineage:{r:98,c:900,v:.42,m:'calm'}, map:{r:98,c:800,v:.38,m:'calm'},
-    r1:{r:82.41,c:650,v:.45,m:'pulse'}, r1x:{r:82.41,c:750,v:.45,m:'pulse'}, r1y:{r:82.41,c:520,v:.5,m:'pulse'},
-    r1b:{r:82.41,c:560,v:.4,m:'calm'}, r1r:{r:87.31,c:1300,v:.32,m:'glitch'},
-    r2:{r:110,c:950,v:.34,m:'tick'}, r2b:{r:110,c:620,v:.34,m:'calm'},
-    r34:{r:65.41,c:420,v:.38,m:'hum'}, r4:{r:65.41,c:460,v:.38,m:'hum'}, r4b:{r:65.41,c:320,v:.3,m:'stop'},
-    concl:{r:73.42,c:520,v:.32,m:'calm'}, fin2:{r:130.81,c:1900,v:.34,m:'shine'}, fin3:{r:130.81,c:2600,v:.4,m:'shine'}
+    top:{r:73.42,c:420,v:.5,m:'war',g:-1}, prologue:{r:73.42,c:520,v:.5,m:'war',g:-1},
+    lineage:{r:98,c:900,v:.42,m:'calm',g:0.8}, map:{r:98,c:800,v:.38,m:'calm',g:0.4},
+    r1:{r:82.41,c:650,v:.45,m:'pulse',g:-0.9}, r1x:{r:82.41,c:750,v:.45,m:'pulse',g:-1.1}, r1y:{r:82.41,c:520,v:.5,m:'pulse',g:-1.6},
+    r1b:{r:82.41,c:560,v:.4,m:'calm',g:0.6}, r1r:{r:87.31,c:1300,v:.32,m:'glitch',g:1.6},
+    r2:{r:110,c:950,v:.34,m:'tick',g:0}, r2b:{r:110,c:620,v:.34,m:'calm',g:-0.7},
+    r34:{r:65.41,c:420,v:.38,m:'hum',g:1.7}, r4:{r:65.41,c:460,v:.38,m:'hum',g:2.2}, r4b:{r:65.41,c:320,v:.3,m:'stop',g:1.2},
+    concl:{r:73.42,c:520,v:.32,m:'calm',g:2.5}, fin2:{r:130.81,c:1900,v:.34,m:'shine',g:0}, fin3:{r:130.81,c:2600,v:.4,m:'shine',g:-0.5}
   };
   var btn=document.getElementById('snd');
   function mark(){btn.setAttribute('aria-pressed',on?'true':'false');btn.querySelector('span').textContent=on?'소리 켜짐':'소리 꺼짐';}
@@ -325,10 +325,10 @@ var SND=(function(){
     filt=ctx.createBiquadFilter(); filt.type='lowpass'; filt.frequency.value=600; filt.Q.value=.8; dg=ctx.createGain(); dg.gain.value=0;
     dg.connect(filt); filt.connect(bus);
     lfo=ctx.createOscillator(); lfo.frequency.value=.07; var lg=ctx.createGain(); lg.gain.value=180; lfo.connect(lg); lg.connect(filt.frequency); lfo.start();
-    [[1,'triangle',.5],[1.5,'sine',.32],[2.006,'sine',.22],[.5,'sine',.4]].forEach(function(o){
+    [[2,'triangle',.42],[3,'sine',.26],[4.012,'sine',.2],[6,'sine',.07],[1,'sine',.16]].forEach(function(o){
       var x=ctx.createOscillator(), g=ctx.createGain(); x.type=o[1]; x.frequency.value=73.42*o[0]; g.gain.value=o[2]; x.connect(g); g.connect(dg); x.start(); oscs.push([x,o[0]]);
     });
-    hum=ctx.createOscillator(); hum.type='sawtooth'; hum.frequency.value=60; humF=ctx.createBiquadFilter(); humF.type='lowpass'; humF.frequency.value=280;
+    hum=ctx.createOscillator(); hum.type='sawtooth'; hum.frequency.value=60; humF=ctx.createBiquadFilter(); humF.type='lowpass'; humF.frequency.value=900; humF.Q.value=1.5;
     humG=ctx.createGain(); humG.gain.value=0; hum.connect(humF); humF.connect(humG); humG.connect(bus); hum.start();
     return true;
   }
@@ -348,31 +348,31 @@ var SND=(function(){
   function setMood(id){
     var m=M[id]; if(!m||m===mood) return; mood=m; var t=ctx.currentTime;
     oscs.forEach(function(o){o[0].frequency.setTargetAtTime(m.r*o[1],t,1.2);});
-    filt.frequency.setTargetAtTime(m.c,t,1.5); dg.gain.setTargetAtTime(m.v*.22,t,1.5);
-    hum.frequency.setTargetAtTime(m.r,t,.8);
-    humG.gain.setTargetAtTime((m.m==='hum'||m.m==='stop')?.05:0,t,1.2);
+    filt.frequency.setTargetAtTime(m.c*2.2,t,1.5); bus.gain.setTargetAtTime(Math.pow(10,(m.g||0)/20),t,1.2); dg.gain.setTargetAtTime(m.v*.22,t,1.5);
+    hum.frequency.setTargetAtTime(m.r*2,t,.8);
+    humG.gain.setTargetAtTime((m.m==='hum'||m.m==='stop')?.045:0,t,1.2);
   }
   function loop(){
     if(!on||!ctx||!mood) return; var t=ctx.currentTime, now=performance.now(), m=mood.m;
-    if(m==='war'&&now-lastT>2300){lastT=now; env('sine',62,t,.005,1.1,.5,null,.5); noise(t,.12,.05,900);}
-    else if(m==='pulse'&&now-lastT>900-p*720){lastT=now; env('square',note(0,2),t,.004,.12,.035);}
-    else if(m==='glitch'&&now-lastT>110){lastT=now; if(Math.random()<.22) env('square',note((Math.random()*8)|0,4),t,.002,.05,.025);}
-    else if(m==='tick'&&now-lastT>1000/(1.5+p*16)){lastT=now; noise(t,.012,.22,3500);}
-    else if(m==='hum'){ if(p>.45&&Math.random()<.05) humG.gain.setTargetAtTime(Math.random()*.06,t,.03); }
-    else if(m==='stop'){ var k=Math.max(0,1-p*1.15); humG.gain.setTargetAtTime(.05*k*(Math.random()<.08?.2:1),t,.05); dg.gain.setTargetAtTime(mood.v*.22*Math.max(.15,k),t,.3); }
+    if(m==='war'&&now-lastT>2300){lastT=now; env('sine',180,t,.002,.55,.25,null,.42); env('triangle',120,t,.002,.4,.13,null,.6); env('sine',58,t,.004,1,.14,null,.6); noise(t,.09,.1,700);}
+    else if(m==='pulse'&&now-lastT>900-p*720){lastT=now; env('triangle',note(0,2),t,.003,.16,.11); env('square',note(0,3),t,.002,.04,.025); noise(t,.02,.05,1800);}
+    else if(m==='glitch'&&now-lastT>110){lastT=now; if(Math.random()<.22) env('square',note((Math.random()*8)|0,4),t,.002,.05,.035);}
+    else if(m==='tick'&&now-lastT>1000/(1.5+p*16)){lastT=now; noise(t,.012,.11,3000);}
+    else if(m==='hum'){ if(p>.45&&Math.random()<.05) humG.gain.setTargetAtTime(Math.random()*.05,t,.03); }
+    else if(m==='stop'){ var k=Math.max(0,1-p*1.15); humG.gain.setTargetAtTime(.045*k*(Math.random()<.08?.2:1),t,.05); dg.gain.setTargetAtTime(mood.v*.22*Math.max(.15,k),t,.3); }
     else if(m==='shine'&&now-lastT>650){lastT=now; if(Math.random()<.6) env('sine',note((Math.random()*8)|0,3),t,.02,2.2,.05);}
   }
   return {
     toggle:function(){
       if(!ctx&&!init()) return;
-      on=!on; if(on){ctx.resume(); if(cur){mood=null; setMood(cur);} master.gain.setTargetAtTime(.55,ctx.currentTime,.6); if(!timer) timer=setInterval(loop,40);}
+      on=!on; if(on){ctx.resume(); if(cur){mood=null; setMood(cur);} master.gain.setTargetAtTime(.8,ctx.currentTime,.6); if(!timer) timer=setInterval(loop,40);}
       else{master.gain.setTargetAtTime(0,ctx.currentTime,.25);}
       try{localStorage.setItem('cai-snd',on?'1':'0');}catch(e){}
       mark();
     },
     scene:function(id,pp,hasexit){
       p=pp; if(id!==cur){cur=id; exitDone[id]=false; if(on) setMood(id);}
-      if(on&&hasexit&&pp>.9&&!exitDone[id]){exitDone[id]=true; var t=ctx.currentTime; env('sine',mood.r*2,t,.01,3.5,.12); env('sine',mood.r*2*2.76,t,.01,2.4,.05); env('sine',mood.r*4.07,t,.01,1.8,.04);}
+      if(on&&hasexit&&pp>.9&&!exitDone[id]){exitDone[id]=true; var t=ctx.currentTime; env('sine',mood.r*4,t,.01,3.5,.09); env('sine',mood.r*4*2.76,t,.01,2.4,.035); env('sine',mood.r*8.14,t,.01,1.8,.028); env('sine',mood.r*2,t,.01,3,.04);}
       if(hasexit&&pp<.8) exitDone[id]=false;
     },
     panel:function(j){ if(!on||!mood) return; var t=ctx.currentTime; env('sine',note(j*2,3),t,.01,1.4,.07); env('sine',note(j*2+2,3),t+.09,.01,1.2,.04); }
