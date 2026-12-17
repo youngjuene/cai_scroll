@@ -169,6 +169,10 @@ svg .cloud{stroke:#F2EDE2;stroke-width:5;stroke-linecap:round;opacity:.75;fill:n
 svg .erim{fill:none;stroke:#F2EDE2;stroke-width:2.5}
 svg .spin{animation:earthspin 90s linear infinite}
 @keyframes earthspin{from{transform:translateX(0)}to{transform:translateX(-480px)}}
+svg .cvlook{animation:cvlook 11s ease-in-out infinite}
+@keyframes cvlook{0%,14%{transform:translate(40px,0)}20%,34%{transform:translate(4px,-6px)}40%,52%{transform:translate(72px,4px)}58%,70%{transform:translate(50px,-8px)}76%,86%{transform:translate(18px,6px)}92%,100%{transform:translate(40px,0)}}
+svg .cvblink{animation:cvblink 5.3s infinite}
+@keyframes cvblink{0%,44%,50%,88%,100%{transform:scaleY(1)}46.5%{transform:scaleY(.05)}91%{transform:scaleY(.05)}93%{transform:scaleY(1)}95%{transform:scaleY(.05)}97.5%{transform:scaleY(1)}}
 svg .big{font:400 30px var(--hf);fill:currentColor}
 svg .sfx{font:400 64px var(--hf);fill:var(--panel);stroke:currentColor;stroke-width:3;paint-order:stroke}
 svg .sfx.a{fill:var(--acc)} svg .sfx.wh{fill:#FFF3BF;stroke:#151515}
@@ -229,7 +233,7 @@ svg [style*="transform"]{transform-box:view-box}
 </defs></svg>
 <main>
 <section class="scene cover" id="top" data-chap="표지" style="--acc:#D23B1F;--len:1.7">
-<div class="stage"><div class="cv"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" class="bg"/><g class="ht" opacity=".5"><rect width="400" height="300" fill="url(#ht)"/></g><g style="transform-origin:200px 150px;transform:scaleY(calc(1 - var(--p)*.85))"><path d="M30 150 Q200 34 370 150 Q200 266 30 150Z" class="wf"/><circle cx="200" cy="150" r="52" class="af"/><circle cx="200" cy="150" r="28.6" class="kf"/><use href="#hu" x="190.5" y="128.2" width="18.9" height="41.6" class="wh"/><path d="M30 150 Q200 34 370 150 Q200 266 30 150Z" class="k"/></g></svg>
+<div class="stage"><div class="cv"><svg viewBox="0 0 400 300" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="400" height="300" class="bg"/><g class="ht" opacity=".5"><rect width="400" height="300" fill="url(#ht)"/></g><g style="transform-origin:200px 150px;transform:scaleY(calc(1 - var(--p)*.85))"><g class="cvblink" style="transform-origin:200px 150px"><defs><clipPath id="cvclip"><path d="M30 150 Q200 34 370 150 Q200 266 30 150Z"/></clipPath></defs><path d="M30 150 Q200 34 370 150 Q200 266 30 150Z" class="wf"/><g clip-path="url(#cvclip)"><g class="cvlook"><circle cx="200" cy="150" r="52" class="af"/><circle cx="200" cy="150" r="28.6" class="kf"/><use href="#hu" x="190.5" y="128.2" width="18.9" height="41.6" class="wh"/></g></g><path d="M30 150 Q200 34 370 150 Q200 266 30 150Z" class="k"/></g></g></svg>
 <div class="cvt"><p class="kick">AI 멸망 시나리오 도슨트</p>
 <h1>전쟁 없이,<br>인류는 어떻게 끝나는가</h1>
 <p class="sub">기계는 인간을 미워하지 않는다. 인간은 싸워야 한다는 것조차 모른다. SF와 연구자들의 시나리오가 그린, 전쟁이 일어나지 않는 세 가지 끝</p>
